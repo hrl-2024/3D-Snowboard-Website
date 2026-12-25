@@ -1,22 +1,27 @@
 import { useState, Suspense, useEffect, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import Loader from '../components/Loader'
-import Island from '../models/Island'
+import SnowHill from '../models/SnowHill'
 import Sky from '../models/Sky'
-import Bird from '../models/Bird'
-import Plane from '../models/Plane'
+import Snowfall from '../models/Snowfall'
 import HomeInfo from '../components/HomeInfo'
+import { cycleStage, DESCENT_END } from '../models/hillTerrain'
 
 import sakura from '../assets/sakura.mp3'
 import { soundoff, soundon } from '../assets/icons'
+
+const wrap01 = (value) => ((value % 1) + 1) % 1
 
 const Home = () => {
   const audioRef = useRef(new Audio(sakura));
   audioRef.current.volume = 0.4;
   audioRef.current.loop = true;
 
-  const [isRotating, setIsRotating] = useState(false);
+  const scrollProgress = useRef(0);
+  const touchY = useRef(null);
   const [currentStage, setCurrentStage] = useState(1);
+  const [onLift, setOnLift] = useState(false);
+  const [showScrollHint, setShowScrollHint] = useState(true);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
 
   useEffect(() => {
@@ -29,73 +34,106 @@ const Home = () => {
     }
   }, [isPlayingMusic])
 
-  const adjustIslandForScreenSize = () => {
-    let screenScale = null;
-    let screenPosition = [0, -6.5, -43];
-    let rotation = [0.1, 4.7, 0];
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
 
-    if (window.innerWidth < 768) {
-      screenScale = [0.9, 0.9, 0.9]
-    } else {
-      screenScale = [1, 1, 1]
+    const syncUi = () => {
+      const cycle = wrap01(scrollProgress.current);
+      setCurrentStage(cycleStage(cycle));
+      setOnLift(cycle > DESCENT_END);
+      setShowScrollHint(Math.abs(scrollProgress.current) < 0.04);
     }
 
-    return [screenScale, screenPosition, rotation];
-  }
-
-  const adjustPlaneForScreenSize = () => {
-    let screenScale, screenPosition;
-
-    if (window.innerWidth < 768) {
-      screenScale = [1.5, 1.5, 1.5]
-      screenPosition = [0, -1.5, 0]
-    } else {
-      screenScale = [3, 3, 3]
-      screenPosition = [0, -4, -4]
+    const onWheel = (event) => {
+      event.preventDefault();
+      scrollProgress.current += event.deltaY * 0.0009;
+      syncUi();
     }
 
-    return [screenScale, screenPosition];
-  }
+    const onTouchStart = (event) => {
+      touchY.current = event.touches[0].clientY;
+    }
 
-  const [islandScale, islandPosition, islandRotation] = adjustIslandForScreenSize();
-  const [planeScale, planePosition] = adjustPlaneForScreenSize();
+    const onTouchMove = (event) => {
+      if (touchY.current == null) return;
+      event.preventDefault();
+      const nextY = event.touches[0].clientY;
+      scrollProgress.current += (touchY.current - nextY) * 0.0022;
+      touchY.current = nextY;
+      syncUi();
+    }
+
+    const onKeyDown = (event) => {
+      if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        scrollProgress.current += 0.045;
+        syncUi();
+      } else if (['ArrowUp', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        scrollProgress.current -= 0.045;
+        syncUi();
+      }
+    }
+
+    syncUi();
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKeyDown);
+    }
+  }, [])
 
   return (
-    <section className='w-full h-screen relative'>
-      <div className='absolute top-28 left-0 right-0 z-10 flex items-center justify-center'>
-        {currentStage && <HomeInfo currentStage={currentStage}/>}
+    <section className='relative w-full h-screen overflow-hidden'>
+      <div className='absolute top-28 left-0 right-0 z-10 flex items-center justify-center pointer-events-none'>
+        <div className='pointer-events-auto'>
+          {currentStage && <HomeInfo currentStage={currentStage}/>}
+        </div>
       </div>
-      <Canvas 
-        className={`w-full h-screen bg-transparent ${isRotating ? 'cursor-grabbing' : 'cursor-grab'}`}
-        camera={{ near: 0.1, far: 1000}}  // things that is closer than 0.1 or further than 1000 WON'T be rendered
+      <Canvas
+        className='w-full h-screen bg-transparent'
+        style={{ touchAction: 'none' }}
+        camera={{ position: [0, 8, 8], fov: 55, near: 0.1, far: 1000 }}
       >
         <Suspense fallback={<Loader />}>
-          <directionalLight position={[1,1,1]} intensity={2}/>
-          <ambientLight intensity={0.5}/>  {/* This makes everything brighter but not creating any shadow */}
-          <hemisphereLight skyColor="#b1e1ff" groundColor="#000000" intensity={1} />
+          <directionalLight position={[6, 10, 4]} intensity={2.1}/>
+          <ambientLight intensity={0.55}/>
+          <hemisphereLight skyColor="#d7ecff" groundColor="#9bb4c4" intensity={1.05} />
 
-          
-          <Bird />
-          <Sky isRotating={isRotating}/>
+          <Snowfall />
+          <Sky />
 
-          <Island 
-            position={islandPosition}
-            scale={islandScale}
-            rotation={islandRotation}
-            isRotating={isRotating}
-            setIsRotating={setIsRotating}
-            setCurrentStage={setCurrentStage} />
-
-            <Plane 
-              position = {planePosition}
-              scale = {planeScale} 
-              isRotating = {isRotating} 
-              rotation = {[0, 20, 0]} />
+          <SnowHill
+            position={[0, -1.2, 0]}
+            rotation={[0, 0, 0]}
+            scrollProgress={scrollProgress}
+          />
         </Suspense>
       </Canvas>
 
-      <div className='absolute bottom-2 ldft-2'>
-        <img 
+      {showScrollHint && (
+        <p className='absolute bottom-16 left-0 right-0 z-10 text-center text-slate-600 font-medium pointer-events-none'>
+          Scroll to ride down the hill
+        </p>
+      )}
+
+      {onLift && (
+        <p className='absolute bottom-16 left-0 right-0 z-10 text-center text-slate-600 font-medium pointer-events-none'>
+          Lift back to the top
+        </p>
+      )}
+
+      <div className='absolute bottom-2 ldft-2 z-10'>
+        <img
           src={isPlayingMusic ? soundon : soundoff}
           alt='music'
           className='w-10 h-10 cursor-pointer object-contain'

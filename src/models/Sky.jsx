@@ -4,13 +4,13 @@ import { useFrame } from '@react-three/fiber'
 
 import skyScene from '../assets/3d/sky.glb'
 
-const Sky = ({ isRotating }) => {
+const Sky = () => {
 
   const sky = useGLTF(skyScene)
   const skyRef = useRef()
 
   useFrame((_, delta) => {
-    skyRef.current.rotation.y += 0.05 * delta;
+    skyRef.current.rotation.y += 0.012 * delta;
   })
 
   return (
