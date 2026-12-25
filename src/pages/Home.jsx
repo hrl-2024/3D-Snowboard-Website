@@ -7,32 +7,14 @@ import Snowfall from '../models/Snowfall'
 import HomeInfo from '../components/HomeInfo'
 import { cycleStage, DESCENT_END } from '../models/hillTerrain'
 
-import sakura from '../assets/sakura.mp3'
-import { soundoff, soundon } from '../assets/icons'
-
 const wrap01 = (value) => ((value % 1) + 1) % 1
 
 const Home = () => {
-  const audioRef = useRef(new Audio(sakura));
-  audioRef.current.volume = 0.4;
-  audioRef.current.loop = true;
-
   const scrollProgress = useRef(0);
   const touchY = useRef(null);
   const [currentStage, setCurrentStage] = useState(1);
   const [onLift, setOnLift] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(true);
-  const [isPlayingMusic, setIsPlayingMusic] = useState(false);
-
-  useEffect(() => {
-    if (isPlayingMusic) {
-      audioRef.current.play();
-    }
-
-    return () => {
-      audioRef.current.pause();
-    }
-  }, [isPlayingMusic])
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -131,15 +113,6 @@ const Home = () => {
           Lift back to the top
         </p>
       )}
-
-      <div className='absolute bottom-2 ldft-2 z-10'>
-        <img
-          src={isPlayingMusic ? soundon : soundoff}
-          alt='music'
-          className='w-10 h-10 cursor-pointer object-contain'
-          onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-          />
-      </div>
     </section>
   )
 }

@@ -28,8 +28,6 @@ import swift from './swift.svg'
 import threads from './threads.svg'
 import arrow from './arrow.svg'
 import contact from './contact.svg'
-import soundon from './soundon.png'
-import soundoff from './soundoff.png'
 import springboot from './springboot.svg'
 import synergies from './synergies.png'
 import wex from './wex.png'
@@ -65,8 +63,6 @@ export {
     threads,
     arrow,
     contact,
-    soundon,
-    soundoff,
     springboot,
     synergies,
     wex
