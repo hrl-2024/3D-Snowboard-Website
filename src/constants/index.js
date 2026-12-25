@@ -111,11 +111,25 @@ export const skills = [
 
 export const experiences = [
     {
+        title: "Software Engineer II",
+        company_name: "WEX",
+        icon: icons.wex,
+        iconBg: "#F3F3F3",
+        date: "June 2026 - Present",
+        points: [
+            "Modernized legacy SOAP workflows; implemented end-to-end CRUD REST APIs and decoupled resource endpoints across multiple backend microservices, collaborating with product and teammates on API contract design, strict validation, explicit-null semantics, and OAuth scopes.",
+            "Identified and eliminated redundant backend service calls and batched data lookups on an update path, cutting request latency by ~50% in pre-production testing and refactoring shared logic into reusable helpers.",
+            "Contributed to an internal AI API assistant by implementing RAG, replacing 1,000+ lines of manual MCP tool boilerplate with dynamic OpenAPI-driven generation, and adding execution guardrails to improve accuracy and reliability.",
+            "Built Grafana/Prometheus dashboards and alerting for service health and code coverage, fixed CI/CD coverage reporting to exclude generated code (raising reported coverage from ~12% to 73%), and migrated Java and Python repositories onto updated CI/CD runners.",
+            "Built self-cleaning remote integration test suites, fixed silent input-casting and error-handling bugs across API endpoints, and collaborated across teams through documentation, stacked PRs, and code reviews."
+        ]
+    },
+    {
         title: "Software Engineer",
         company_name: "WEX",
         icon: icons.wex,
         iconBg: "#F3F3F3",
-        date: "June 2025 - Present",
+        date: "June 2025 - June 2026",
         points: [
             "Engineered an API Al Assistant (AAA) utilizing a secure Proxy Identity Architecture and Autho integration, deploying a self-service partner onboarding flow that eliminated manual Auth provisioning bottlenecks and enforced secure usage limits.",
             "Accelerated core API processing speeds by over 80% (reducing \"Create Card\" latency from 11 seconds to ~2 seconds) by bypassing asynchronous Kafka stream/OpenSearch pipelines and driectly mapping Siebel database records to the API response model.",
