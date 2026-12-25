@@ -42,7 +42,6 @@ Refer to https://github.com/gitname/react-gh-pages
 
 Package used: `npm install gh-pages --save-dev`
 
-Then just `npm run deploy` (only need to do this for subsequent updates)
+Then just `npm run deploy` (only need to do this for subsequent updates). This publishes the built site to `hrl-2024.github.io`, so it is served at https://hrl-2024.github.io/. The original project site stays at https://hrl-2024.github.io/3D-Website/.
 
-After that, go to github repo page --> Settings --> Pages (under ``Code and automation``) --> Build and deployment -->
-choose "Deploy from a Branch" --> choose "gh-pages" branch, "/(root)", and save.
+After the first deploy, confirm the user site repo Settings --> Pages is set to deploy from the `main` branch, "/(root)".
